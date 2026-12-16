@@ -14,14 +14,15 @@
     <div class="bg-white p-6 md:p-10 rounded-2xl shadow-lg max-w-3xl text-center space-y-6">
         <p class="text-lg leading-relaxed">
             This site has layouts for a subset of the graphs optimized in our experimental evaluation of CINDER.
-            Specifically, our gallery contains 150 randomly sampled Rome-lib graphs when optimized according to 28 different aesthetic metrics/combinations of aesthetic metrics, to demonstrate that CINDER is expressive with respect to different graph layout aesthetic criteria.
+            The gallery contains 200 graphs sampled from our experiment dataset comprised of Rome-lib benchmark graphs (rl), AT&T benchmark graphs (att), and our generated random layered graphs (rg).
+            These graphs were optimized according to 11 individual aesthetic metrics, plus all metrics combined with crossing minimization using linear, hybrid, and sequential combinations, to demonstrate that CINDER is expressive with respect to different graph layout aesthetic criteria.
             The time limit for each layout was 10 minutes.
-            We also include all layouts with & without streamlining constraints.
-            This is over 6000 layouts, so the gallery may take a few seconds to load!
+            We also include all layouts with & without edge length postprocessing.
+            This is around 12,000 layouts just counting the ones that completed within the time limit, so the gallery may take a few seconds to load!
         </p>
         <p class="text-lg leading-relaxed">
-            For a full copy of our paper, which contains definitions for all models used to generate these layouts, check out <a class="underline text-blue-600 hover:text-blue-800" href="https://osf.io/9cywt/?view_only=3c6834305db44d148fafc933efe665d8">osf.io/9cywt/</a>.
-            Rome-lib is downloadable at <a class="underline text-blue-600 hover:text-blue-800" href="https://visdunneright.github.io/gd_benchmark_sets/">visdunneright.github.io/gd_benchmark_sets/</a>.
+            For a full copy of our paper, as well as the code used to generate these layouts, check out our <a class="underline text-blue-600 hover:text-blue-800" href="https://github.com/VisDunneRight/CINDER-expressive-framework">GitHub repository</a>.
+            Rome-lib and AT&T benchmarks are downloadable at <a class="underline text-blue-600 hover:text-blue-800" href="https://visdunneright.github.io/gd_benchmark_sets/">visdunneright.github.io/gd_benchmark_sets/</a>.
         </p>
         <div class="flex max-w-3xl justify-center"><GradientButton outline class="w-50 flex-none" size="lg" color="greenToBlue" href="{base}/gallery">View the Gallery!</GradientButton></div>
     </div>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="680" height="877" viewBox="0 0 680 877">
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 190 90 C 265 90 265 837 340 837 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 190 215 C 265 215 265 837 340 837 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 490 668 C 565 668 565 837 640 837 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 340 40 C 415 40 415 668 490 668 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 40 140 C 115 140 115 90 190 90 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 40 240 C 115 240 115 215 190 215 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 340 40 C 415 40 415 793 490 793 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 40 40 C 115 40 115 90 190 90 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 40 40 C 115 40 115 215 190 215 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 190 90 C 265 90 265 40 340 40 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 490 793 C 565 793 565 837 640 837 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 40 140 C 115 140 115 165 190 165 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 190 165 C 265 165 265 837 340 837 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 40 240 C 115 240 115 140 190 140 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 190 140 C 265 140 265 90 340 90 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 340 90 C 415 90 415 793 490 793 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 40 240 C 115 240 115 40 190 40 "/>
+<path fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(79.6875%, 79.6875%, 79.6875%)" stroke-opacity="1" stroke-miterlimit="10" d="M 190 40 L 340 40 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 55 240 C 55 248.285156 48.285156 255 40 255 C 31.714844 255 25 248.285156 25 240 C 25 231.714844 31.714844 225 40 225 C 48.285156 225 55 231.714844 55 240 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 37 244 L 55 140 C 55 148.285156 48.285156 155 40 155 C 31.714844 155 25 148.285156 25 140 C 25 131.714844 31.714844 125 40 125 C 48.285156 125 55 131.714844 55 140 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 37 144 L 205 90 C 205 98.285156 198.285156 105 190 105 C 181.714844 105 175 98.285156 175 90 C 175 81.714844 181.714844 75 190 75 C 198.285156 75 205 81.714844 205 90 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 187 94 L 205 215 C 205 223.285156 198.285156 230 190 230 C 181.714844 230 175 223.285156 175 215 C 175 206.714844 181.714844 200 190 200 C 198.285156 200 205 206.714844 205 215 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 187 219 L 355 837 C 355 845.285156 348.285156 852 340 852 C 331.714844 852 325 845.285156 325 837 C 325 828.714844 331.714844 822 340 822 C 348.285156 822 355 828.714844 355 837 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 337 841 L 355 40 C 355 48.285156 348.285156 55 340 55 C 331.714844 55 325 48.285156 325 40 C 325 31.714844 331.714844 25 340 25 C 348.285156 25 355 31.714844 355 40 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 337 44 L 505 793 C 505 801.285156 498.285156 808 490 808 C 481.714844 808 475 801.285156 475 793 C 475 784.714844 481.714844 778 490 778 C 498.285156 778 505 784.714844 505 793 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 487 797 L 505 668 C 505 676.285156 498.285156 683 490 683 C 481.714844 683 475 676.285156 475 668 C 475 659.714844 481.714844 653 490 653 C 498.285156 653 505 659.714844 505 668 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 487 672 L 655 837 C 655 845.285156 648.285156 852 640 852 C 631.714844 852 625 845.285156 625 837 C 625 828.714844 631.714844 822 640 822 C 648.285156 822 655 828.714844 655 837 "/>
+<path fill-rule="nonzero" fill="rgb(18.75%, 24.609375%, 25%)" fill-opacity="1" d="M 637 841 L 55 40 C 55 48.285156 48.285156 55 40 55 C 31.714844 55 25 48.285156 25 40 C 25 31.714844 31.714844 25 40 25 C 48.285156 25 55 31.714844 55 40 "/>
+<path fill-rule="nonzero" fill="rgb(20%, 20%, 20%)" fill-opacity="1" d="M 37 44 L 192 165 C 192 167.667969 188 167.667969 188 165 C 188 162.332031 192 162.332031 192 165 "/>
+<path fill-rule="nonzero" fill="rgb(20%, 20%, 20%)" fill-opacity="1" d="M 192 140 C 192 142.667969 188 142.667969 188 140 C 188 137.332031 192 137.332031 192 140 "/>
+<path fill-rule="nonzero" fill="rgb(20%, 20%, 20%)" fill-opacity="1" d="M 342 90 C 342 92.667969 338 92.667969 338 90 C 338 87.332031 342 87.332031 342 90 "/>
+<path fill-rule="nonzero" fill="rgb(20%, 20%, 20%)" fill-opacity="1" d="M 192 40 C 192 42.667969 188 42.667969 188 40 C 188 37.332031 192 37.332031 192 40 "/>
+</svg>

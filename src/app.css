@@ -21,6 +21,8 @@
 
 html {
   overflow-x: hidden;
+  /* Reserve scrollbar space so page-height changes don't shift fixed elements (navbar) */
+  scrollbar-gutter: stable;
 }
 
 body {
