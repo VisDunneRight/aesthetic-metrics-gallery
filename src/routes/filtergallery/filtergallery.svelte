@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { fade } from "svelte/transition";
     import { cubicOut } from "svelte/easing";
-    import { Toggle, Button, Label, Range, Dropdown, Checkbox, Search, Hr, Select, Popover } from 'flowbite-svelte';
+    import { Toggle, Button, Label, Range, Dropdown, Checkbox, Radio, Search, Hr, Select, Popover } from 'flowbite-svelte';
     import { base } from "$app/paths";
     import { QuestionCircleSolid, ChevronDownOutline, AdjustmentsHorizontalOutline, QuestionCircleOutline } from 'flowbite-svelte-icons';
 
@@ -32,9 +32,8 @@
         { combo: "Sequential Combination", label: "Sequential", tag: "SQ" },
     ] as const;
 
-    // Graph auto-selected when more than AUTO_SELECT_THRESHOLD experiments are displayed.
-    // TODO: replace with the preferred graph.
-    const DEFAULT_GRAPH = "rl.graph829";
+    // Graph shown on page load, and auto-selected when more than AUTO_SELECT_THRESHOLD experiments are displayed.
+    const DEFAULT_GRAPH = "rl.graph2234";
     const AUTO_SELECT_THRESHOLD = 3;
 
     // Base metrics. Index 0 (Crossings) only appears in the Solo section.
@@ -61,15 +60,15 @@
     let items: Item[] = [];
     let graphs: { name: string; nodes: number; checked: boolean }[] = [];
 
-    let soloChecked = SOLO.map(m => m.idx === 0);                                       // Crossings
-    let combinedChecked = COMBINED.map(m => m.idx === 1 || m.idx === 2);                 // + EdgeLength, + CrossingAngle
+    let soloChecked = SOLO.map(() => true);           // all solo experiments
+    let combinedChecked = COMBINED.map(() => true);   // all combined experiments
     let comboType: string = "Hybrid Combination";
     const comboOptions = [
         ...COMBINED_TYPES.map(c => ({ value: c.combo, name: c.label })),
         { value: "All", name: "All" },
     ];
     let postprocess = false;
-    let minValue = 30;
+    let minValue = 25;
     let minLimit = 10;
     let maxLimit = 200;
     let searchTerm = "";
@@ -90,7 +89,8 @@
         for (const d of data) nodesByGraph.set(d.alt, d.nodes);
         graphs = [...nodesByGraph.entries()]
             .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
-            .map(([name, nodes]) => ({ name, nodes, checked: true }));
+            .map(([name, nodes]) => ({ name, nodes, checked: false }));
+        selectGraph(defaultGraph());   // start with only the default graph shown
         const graphIndex = new Map(graphs.map((g, i) => [g.name, i]));
         minLimit = Math.floor(graphs[0]?.nodes ?? 10);
         maxLimit = Math.ceil((graphs[graphs.length - 1]?.nodes ?? 200) / 5) * 5;
@@ -112,14 +112,14 @@
     $: displayedCount = soloChecked.filter(Boolean).length + combinedChecked.filter(Boolean).length * selectedCombos.length;
     $: checkedGraphs = graphs.filter(g => g.checked).length;
     $: allGraphs = graphs.length > 0 && checkedGraphs === graphs.length;
+    $: selectedGraph = allGraphs ? undefined : graphs.find(g => g.checked)?.name;
     $: filteredGraphs = graphs.filter(g => g.name.toLowerCase().includes(searchTerm?.toLowerCase() ?? ""));
 
     // Auto-select a single graph when crossing the display threshold
     let prevCount = 0;
     $: {
         if (prevCount <= AUTO_SELECT_THRESHOLD && displayedCount > AUTO_SELECT_THRESHOLD && graphs.filter(g => g.checked).length > 1) {
-            const fallback = graphs.some(g => g.name === DEFAULT_GRAPH) ? DEFAULT_GRAPH : graphs[0]?.name;
-            graphs = graphs.map(g => ({ ...g, checked: g.name === fallback }));
+            selectGraph(defaultGraph());
         }
         prevCount = displayedCount;
     }
@@ -165,9 +165,23 @@
     }
 
     // ---- Actions ----
+    function defaultGraph(): string | undefined {
+        return graphs.some(g => g.name === DEFAULT_GRAPH) ? DEFAULT_GRAPH : graphs[0]?.name;
+    }
+
+    // "Show all" checks every graph; unchecking it falls back to a single default graph.
     function setAllGraphs(checked: boolean) {
-        graphs = graphs.map(g => ({ ...g, checked }));
-        if (!checked) minValue = minLimit;
+        if (checked) {
+            graphs = graphs.map(g => ({ ...g, checked: true }));
+        } else {
+            selectGraph(defaultGraph());
+            minValue = minLimit;
+        }
+    }
+
+    // Radio-style selection: choosing a graph deselects all others.
+    function selectGraph(name: string | undefined) {
+        graphs = graphs.map(g => ({ ...g, checked: g.name === name }));
     }
 
     function toggleSection(checked: boolean[]): boolean[] {
@@ -243,12 +257,12 @@
                 </div>
                 {#each filteredGraphs as graph (graph.name)}
                     <li class="rounded-sm p-2 hover:bg-gray-100 dark:hover:bg-gray-600">
-                        <Checkbox bind:checked={graph.checked} on:change={() => (graphs = graphs)} color="green">{graph.name} (N={graph.nodes})</Checkbox>
+                        <Radio name="graph-choice" value={graph.name} group={selectedGraph} on:change={() => selectGraph(graph.name)} color="green">{graph.name} (N={graph.nodes})</Radio>
                     </li>
                 {/each}
             </Dropdown>
             <Button on:click={() => (visible = !visible)} class="me-3 flex-none" color="blue">
-                <AdjustmentsHorizontalOutline class="pe-1" /> Filter by Experiment
+                <AdjustmentsHorizontalOutline class="pe-1" /> Filter Models
             </Button>
         </div>
 
@@ -256,7 +270,7 @@
             <Hr classHr="mt-6 mb-3" />
             <div class="flex gap-4 items-center mt-3 mb-2">
                 <p class="w-64 flex-1 text-sm font-medium text-gray-700">
-                    <span class="font-bold">Solo</span>
+                    <span class="font-bold">Solo Metrics</span>
                     <button id="b-solo">
                         <QuestionCircleSolid class="w-5 h-5 ms-1" />
                         <span class="sr-only">Show information</span>
@@ -266,7 +280,7 @@
                             <!-- TODO(placeholder text) -->
                             <h3 class="font-semibold text-gray-900 dark:text-white">Individual Aesthetic Metrics</h3>
                             Each graph was run with constraints for only one metric added to the model.
-                            This makes some of the layouts rather silly-looking (crossing angle, symmetry, etc.), as they are meant to be combined with other metrics.
+                            Some of the layouts are a bit silly-looking (see crossing angle, symmetry, etc.), but they can be combined with other metrics to produce attractive layouts.
                         </div>
                     </Popover>
                 </p>
