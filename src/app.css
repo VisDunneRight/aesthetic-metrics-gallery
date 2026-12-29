@@ -28,3 +28,16 @@ html {
 body {
   width: 100%;
 }
+
+/* Metric label colors (METRICS[i].color in src/lib/metrics.ts) */
+.color-1 { color: #f44336; }
+.color-2 { color: #2196f3; }
+.color-3 { color: #ff9800; }
+.color-4 { color: #cddc39; }
+.color-5 { color: #ffc107; }
+.color-6 { color: #00bcd4; }
+.color-7 { color: #009688; }
+.color-8 { color: #795548; }
+.color-9 { color: #4caf50; }
+.color-10 { color: #9c27b0; }
+.color-11 { color: #03a9f4; }

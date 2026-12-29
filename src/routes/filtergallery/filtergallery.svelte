@@ -4,6 +4,8 @@
     import { cubicOut } from "svelte/easing";
     import { Toggle, Button, Label, Range, Dropdown, Checkbox, Radio, Search, Hr, Select, Popover } from 'flowbite-svelte';
     import { base } from "$app/paths";
+    import { METRICS, COMBINED_TYPES } from "$lib/metrics.js";
+    import MetricLabel from "$lib/MetricLabel.svelte";
     import { QuestionCircleSolid, ChevronDownOutline, AdjustmentsHorizontalOutline, QuestionCircleOutline } from 'flowbite-svelte-icons';
 
     // ---- Data model (static/data.json is generated externally; treat as read-only) ----
@@ -25,33 +27,9 @@
 
     const INCOMPLETE_SRC = "images/incomplete.png";
 
-    // Combination types for "Combined with Crossings" experiments
-    const COMBINED_TYPES = [
-        { combo: "Linear Combination", label: "Linear", tag: "LN" },
-        { combo: "Hybrid Combination", label: "Hybrid", tag: "HY" },
-        { combo: "Sequential Combination", label: "Sequential", tag: "SQ" },
-    ] as const;
-
     // Graph shown on page load, and auto-selected when more than AUTO_SELECT_THRESHOLD experiments are displayed.
     const DEFAULT_GRAPH = "rl.graph2234";
     const AUTO_SELECT_THRESHOLD = 3;
-
-    // Base metrics. Index 0 (Crossings) only appears in the Solo section.
-    // `color` refers to the .color-N classes below.
-    // TODO(placeholder text): edit `head` / `info` descriptions.
-    const METRICS = [
-        { key: "Crossings", short: "Cr", head: "Edge Crossings", info: "Minimize the number of times edges in the graph cross over each other" },
-        { key: "EdgeLength", short: "EL", head: "Edge Length", info: "Minimize total edge length in terms of Manhattan distance" },
-        { key: "CrossingAngle", short: "Angle", head: "Crossing Angle", info: "Make the angles formed by all intersecting edges as close as possible to 90 degrees (layouts with this metric are drawn with straight line edges to emphasize the crossing angle)" },
-        { key: "CrossingFairness", short: "CrFair", head: "Crossing Fairness", info: "Minimize the difference in number of crossings per node between the group of nodes colored blue and the group colored gray" },
-        { key: "LengthFairness", short: "ELFair", head: "Length Fairness", info: "Minimize the difference in edge length per node between the group of nodes colored blue and the group colored gray" },
-        { key: "HorizontalSymmetry", short: "SymH", head: "Horizontal Symmetry", info: "Maximize the number of nodes which are mirrored across a horizontal axis of symmetry" },
-        { key: "VerticalSymmetry", short: "SymV", head: "Vertical Symmetry", info: "Maximize the number of nodes which are mirrored across a vertical axis of symmetry" },
-        { key: "RotationSymmetry", short: "SymR", head: "Rotational Symmetry", info: "Maximize the number of nodes which are mapped onto another node by a 180-degree rotation of the layout" },
-        { key: "EdgeBends", short: "Bends", head: "Edge Bends", info: "Minimize the number of bends along edges that span multiple layers" },
-        { key: "MinMaxCrossings", short: "MinMax", head: "Min-Max Crossings", info: "Minimize the maximum number of edge crossings on any individual edge" },
-        { key: "Planarization", short: "Planar", head: "Planarization", info: "Minimize the number of planarization edges such that when the planarization edges are removed the graph is planar (no edge crossings)" },
-    ].map((m, i) => ({ ...m, color: `color-${i + 1}` }));
 
     const SOLO = METRICS.map((m, i) => ({ idx: i, label: m.key }));
     const COMBINED = METRICS.slice(1).map((m, i) => ({ idx: i + 1, label: `Crossings + ${m.key}` }));
@@ -190,25 +168,74 @@
     }
 
     // ---- Zoomed image overlay ----
-    type Zoom = { src: string; alt: string; source: HTMLImageElement; width: number; height: number };
+    type Zoom = { src: string; alt: string; item: Item; source: HTMLImageElement; width: number; height: number };
     // `zoomed` keeps its data after closing so the zoom-out transition can still read it;
     // `zoomOpen` controls whether the overlay is shown.
     let zoomed: Zoom | null = null;
     let zoomOpen = false;
     let hiddenSrc: string | null = null; // card image hidden while its zoomed copy is on screen
 
-    function openZoom(e: MouseEvent, src: string, alt: string) {
-        e.stopPropagation();
-        const source = (e.currentTarget as HTMLElement).querySelector("img")!;
-        const aspect = (source.naturalWidth || source.width) / (source.naturalHeight || source.height);
+    function zoomSize(w: number, h: number) {
+        const aspect = w / h;
         const width = Math.min(window.innerWidth * 0.9, window.innerHeight * 0.85 * aspect);
-        zoomed = { src, alt, source, width, height: width / aspect };
+        return { width, height: width / aspect };
+    }
+
+    function showZoom(source: HTMLImageElement, item: Item) {
+        const { src, alt } = item;
+        const size = source.naturalWidth
+            ? zoomSize(source.naturalWidth, source.naturalHeight)
+            : zoomed ? { width: zoomed.width, height: zoomed.height } // not loaded yet: keep size until the overlay image loads
+            : zoomSize(source.width, source.height);
+        zoomed = { src, alt, item, source, ...size };
         zoomOpen = true;
         hiddenSrc = src;
     }
 
+    function openZoom(e: MouseEvent, item: Item) {
+        e.stopPropagation();
+        showZoom((e.currentTarget as HTMLElement).querySelector("img")!, item);
+    }
+
     function closeZoom() {
         zoomOpen = false;
+    }
+
+    // The variant currently shown on a card, if it has a zoomable image.
+    function zoomableVariant(card: Card): Item | undefined {
+        const v = postprocess ? card.post : card.plain;
+        return v && v.src !== INCOMPLETE_SRC && !failed.has(v.src) ? v : undefined;
+    }
+
+    // Arrow keys: move the zoom to the previous/next card's image, skipping cards without one.
+    function stepZoom(dir: 1 | -1) {
+        if (!zoomed) return;
+        const current = zoomed.src;
+        const start = cards.findIndex(c => zoomableVariant(c)?.src === current);
+        if (start < 0) return;
+        for (let i = start + dir; i >= 0 && i < cards.length; i += dir) {
+            const v = zoomableVariant(cards[i]);
+            if (!v) continue;
+            const source = document.querySelector<HTMLImageElement>(`img[data-zoom-src="${CSS.escape(v.src)}"]`);
+            if (!source) continue;
+            // Keep the card in view so closing animates back to it
+            source.scrollIntoView({ block: "nearest", behavior: "instant" });
+            showZoom(source, v);
+            return;
+        }
+    }
+
+    function handleKeydown(e: KeyboardEvent) {
+        if (!zoomOpen) return;
+        if (e.key === "Escape") closeZoom();
+        else if (e.key === "ArrowRight") { e.preventDefault(); stepZoom(1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); stepZoom(-1); }
+    }
+
+    // Lazy-loaded card images may not have their size yet when navigated to; size from the overlay image once it loads.
+    function handleZoomLoad(e: Event) {
+        const img = e.currentTarget as HTMLImageElement;
+        if (zoomed && img.naturalWidth) zoomed = { ...zoomed, ...zoomSize(img.naturalWidth, img.naturalHeight) };
     }
 
     // Animates the overlay image from/to the card image's on-screen position (FLIP).
@@ -236,7 +263,7 @@
     }
 </script>
 
-<svelte:window on:click={handleWindowClick} on:keydown={(e) => e.key === "Escape" && closeZoom()} />
+<svelte:window on:click={handleWindowClick} on:keydown={handleKeydown} />
 
 <div class="max-w-5xl mx-auto m-2">
     <div bind:this={filterPanel} class="sticky-div rounded-br-lg rounded-bl-lg hidden sm:block overflow-y-auto md:overflow-y-visible p-2 pt-12 md:pt-16">
@@ -352,21 +379,15 @@
                             {:else if variant.src === INCOMPLETE_SRC}
                                 <p class="font-bold pb-4">Did not complete within 10 minutes</p>
                             {:else}
-                                <button type="button" class="flex justify-center cursor-zoom-in" tabindex={(vi === 1) === postprocess ? 0 : -1} on:click={(e) => openZoom(e, variant.src, variant.alt)}>
-                                    <img src={`${base}/${variant.src}`} alt={variant.alt} loading="lazy" decoding="async" on:error={() => handleImgError(variant.src)} class="max-w-full rounded-lg max-h-60 object-contain {hiddenSrc === variant.src ? 'opacity-0' : ''}" />
+                                <button type="button" class="flex justify-center cursor-zoom-in" tabindex={(vi === 1) === postprocess ? 0 : -1} on:click={(e) => openZoom(e, variant)}>
+                                    <img src={`${base}/${variant.src}`} alt={variant.alt} data-zoom-src={variant.src} loading="lazy" decoding="async" on:error={() => handleImgError(variant.src)} class="max-w-full rounded-lg max-h-60 object-contain {hiddenSrc === variant.src ? 'opacity-0' : ''}" />
                                 </button>
                             {/if}
                         </div>
                     {/each}
                 </div>
                 <div class="absolute bottom-0 left-0 text-gray text-sm p-2 w-full">
-                    {#if item.combined}
-                        <span class="{METRICS[0].color} font-bold">{METRICS[0].short}</span>+<span class="{METRICS[item.metricIdx].color} font-bold">{METRICS[item.metricIdx].short}</span>
-                        <span class="text-xs font-semibold text-gray-500">[{COMBINED_TYPES[item.comboIdx].tag}]</span>
-                    {:else}
-                        <span class="{METRICS[item.metricIdx].color} font-bold">{METRICS[item.metricIdx].short}</span>
-                    {/if}
-                    / {item.alt} (N={item.nodes})
+                    <MetricLabel {item} />
                 </div>
             </div>
         {/each}
@@ -377,14 +398,21 @@
     <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
     <div class="fixed inset-0 z-50 flex items-center justify-center cursor-zoom-out" on:click|stopPropagation={closeZoom}>
         <div class="absolute inset-0 bg-black/60" transition:fade={{ duration: 300 }}></div>
-        <img
-            src={`${base}/${zoomed.src}`}
-            alt={zoomed.alt}
-            style="width: {zoomed.width}px; height: {zoomed.height}px;"
-            class="relative rounded-lg bg-white shadow-2xl"
-            transition:zoomFrom={{ source: zoomed.source }}
-            on:outroend={() => { if (!zoomOpen) hiddenSrc = null; }}
-        />
+        <div class="relative">
+            <img
+                src={`${base}/${zoomed.src}`}
+                alt={zoomed.alt}
+                style="width: {zoomed.width}px; height: {zoomed.height}px;"
+                class="relative rounded-lg bg-white shadow-2xl"
+                transition:zoomFrom={{ source: zoomed.source }}
+                on:load={handleZoomLoad}
+                on:outroend={() => { if (!zoomOpen) hiddenSrc = null; }}
+            />
+            <!-- Caption sits just below the image so the image stays centered -->
+            <div class="absolute top-full left-1/2 -translate-x-1/2 mt-3 whitespace-nowrap rounded-lg bg-white px-3 py-1 text-sm text-gray-700 shadow-lg" transition:fade={{ duration: 200 }}>
+                <MetricLabel item={zoomed.item} />
+            </div>
+        </div>
     </div>
 {/if}
 
@@ -397,15 +425,4 @@
         z-index: 15;
         max-height: calc(100vh);
     }
-    .color-1 { color: #f44336; }
-    .color-2 { color: #2196f3; }
-    .color-3 { color: #ff9800; }
-    .color-4 { color: #cddc39; }
-    .color-5 { color: #ffc107; }
-    .color-6 { color: #00bcd4; }
-    .color-7 { color: #009688; }
-    .color-8 { color: #795548; }
-    .color-9 { color: #4caf50; }
-    .color-10 { color: #9c27b0; }
-    .color-11 { color: #03a9f4; }
 </style>
